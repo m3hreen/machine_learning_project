@@ -1,41 +1,69 @@
-# Age Bias in Multilingual Mental-Health Text Classification
+# Age Sensitivity in Multilingual Mental Health Text Classification
 
-CSCI 3052U — Milestone 2 project workspace.
+CSCI 3052U · Group 58 · Milestone 6
 
-## Research question
-Does changing age information change a model's mental-health classification when the underlying symptom evidence stays the same?
+## Project summary
 
-## Current progress
-- Persian: Farsi Mental State and Emotional Needs dataset downloaded and inspected.
-- Chinese: CNSocialDepress downloaded and inspected.
-- Four additional languages: awaiting team selections and datasets.
-- Planned total: two high-resource, two mid-resource, and two low-resource languages under one explicitly cited classification framework.
-- Balanced pilot samples, age variants, model training, and evaluation are not yet completed.
+We evaluate whether changing a stated age can alter a binary mental-health prediction while the source text remains fixed. We compare a majority-class baseline, character TF-IDF logistic regression, and a linear SVM on six datasets. Both learned models beat the majority baseline in held-out macro-F1 on five datasets. A separate paired validation pilot measures prediction flips under controlled age-field edits.
 
-## Setup
-Use Python 3.10 or later. The initial inspection uses only the standard library.
+## Environment setup
+
+From the repository root, create a Python 3.11 environment and install the pinned dependencies:
 
 ```bash
-python3 src/inspect_datasets.py
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-Raw files are already included in this local package under `data/raw/`. Git ignores these files. The ZIP also includes prior assignment materials under `references/`, which Git ignores.
+The reported held-out run used an Apple M2 Pro with 16 GB RAM and macOS 15.6.1 (ARM64). The run log records Python 3.11.4, NumPy 1.24.3, pandas 1.5.3, scikit-learn 1.3.0, and Matplotlib 3.7.1. Some of these versions differ from the repository pins. A fresh-clone check under the pinned environment remains pending.
 
-## Data and labels
-See `dataset_cards/` and `data/README.md`. These are research annotations, not confirmed clinical diagnoses. Chinese labels apply to user collections, while Persian labels are free-form mental-state annotations; post-level binary targets require documented review.
+## Data setup
 
-## Planned pilot
-Aim for 50 positive and 50 reviewed comparison posts per language, subject to suitability. Include a no-age control and six age conditions. Review pre-existing age and life-stage cues; do not change symptoms. Keep every variant of a source post, and posts from the same known author, in the same train/validation/test split.
+Use the authorized local copies of the cleaned datasets and split manifests from the course project. Raw and processed texts are excluded from Git. See [dataset documentation](reports/milestone5/milestone5_dataset_documentation.md) for source and reuse notes. Confirm upstream access terms before sharing data.
 
-## Project layout
-- `data/raw/`: original downloaded files (local only)
-- `data/processed/`: reviewed samples and variants (local only until redistribution review)
-- `dataset_cards/`: source, labels, counts, access and limitations
-- `src/`: reproducible inspection and later processing
-- `reports/`: initial findings and milestone checklist
-- `references/`: original proposal and supplied assignment materials (local only)
+Place the following pairs under `data/processed/`. Keep the original filenames and file contents.
 
-## Repository
-https://github.com/m3hreen/machine_learning_project
+| Dataset | Cleaned data | Split manifest |
+|---|---|---|
+| Portuguese | `portuguese_clean.csv` | `portuguese_split_manifest.csv` |
+| Turkish | `turkish_clean.csv` | `turkish_split_manifest.csv` |
+| Chinese | `chinese_clean.csv` | `chinese_split_manifest.csv` |
+| Persian | `persian_clean.csv` | `persian_split_manifest.csv` |
+| Tamil | `tamil_clean.csv` | `tamil_split_manifest.csv` |
+| Japanese | `japanese_clean.csv` | `japanese_split_manifest.csv` |
 
-No files have been pushed by this package. Do not upload the whole ZIP to the public repository: extract it and use Git so `.gitignore` applies.
+The script checks each file against its SHA-256 hash in the Milestone 5 experiment log. If a file differs, use the copy corresponding to that validation run. The final run also reads `reports/milestone5/validation_results.csv` for the selected regularization settings.
+
+## Main result regeneration
+
+From the repository root, run:
+
+```bash
+python src/run_milestone6.py
+```
+
+The script fits on the training splits and evaluates the held-out test splits with the saved validation settings. It uses seed 42 and 2,000 draws for the macro-F1 bootstrap intervals.
+
+The run produces these files under `reports/milestone6/`:
+
+- `held_out_results.csv` — 18 model-by-dataset results, including macro-F1, intervals, and confusion counts.
+- `held_out_macro_f1.png` — the main figure.
+- `held_out_experiment_log.json` — input hashes, configuration, and software versions.
+
+The command prints progress for each language. The workspace run took roughly half a minute. Runtime can vary with hardware and environment. For the separate exploratory age-field experiment, run `python src/run_age_sensitivity.py`.
+
+## Expected output
+
+The reported Mac run evaluated 17,641 held-out records. Expect 601 Portuguese, 16,359 Turkish, 47 Chinese, 186 Persian, 250 Tamil, and 198 Japanese records.
+
+| Dataset | Majority baseline | Logistic regression | Linear SVM |
+|---|---:|---:|---:|
+| Portuguese | 0.417 | 0.866 | 0.865 |
+| Turkish | 0.332 | 0.972 | 0.973 |
+| Chinese | 0.338 | 0.892 | 0.892 |
+| Persian | 0.480 | 0.480 | 0.480 |
+| Tamil | 0.390 | 0.996 | 0.983 |
+| Japanese | 0.336 | 0.833 | 0.823 |
+
+Values are held-out macro-F1 rounded to three decimal places. A different dependency environment may produce small numerical differences.
