@@ -16,7 +16,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-The reported held-out run used an Apple M2 Pro with 16 GB RAM and macOS 15.6.1 (ARM64). The run log records Python 3.11.4, NumPy 1.24.3, pandas 1.5.3, scikit-learn 1.3.0, and Matplotlib 3.7.1. Some of these versions differ from the repository pins. A fresh-clone check under the pinned environment remains pending.
+The reported held-out run used an Apple M2 Pro with 16 GB RAM and macOS 15.6.1 (ARM64). The run log records Python 3.11.4, NumPy 1.24.3, pandas 1.5.3, scikit-learn 1.3.0, and Matplotlib 3.7.1. The original run used some package versions that differ from those pinned in requirements.txt. We verified reproduction from a fresh clone on macOS ARM64 using the pinned dependencies and authorized local copies of the cleaned datasets and split manifests. The fresh-clone run regenerated the held-out results table and figure. Macro-F1 matched the reported values to three decimal places, and all confidence intervals and confusion counts matched exactly.
 
 ## Data setup
 
